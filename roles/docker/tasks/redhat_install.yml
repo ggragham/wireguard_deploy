@@ -26,6 +26,7 @@
       - containerd.io
       - docker-buildx-plugin
       - docker-compose-plugin
+      - iptables-nft
     state: latest
     update_cache: true
     install_weak_deps: false

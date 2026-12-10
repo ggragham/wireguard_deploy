@@ -1,6 +1,12 @@
 ---
 - name: Docker
   block:
+    - name: Install kernel modules required for Docker
+      import_tasks: kernel_modules.yml
+      when:
+        - ansible_distribution in ["RedHat", "Alma", "AlmaLinux", "Rocky", "RockyLinux"]
+        - ansible_distribution_major_version | int >= 10
+
     - name: Check if Docker exists
       stat:
         path: /usr/bin/docker
@@ -27,6 +33,20 @@
             groups: docker
             append: true
 
+        - name: Check if firewalld is active
+          command: systemctl is-active --quiet firewalld
+          failed_when: false
+          changed_when: false
+          register: firewalld_status
+
+        # firewalld detects iptables only on start.
+        # It has to be restarted after iptables is installed with Docker.
+        - name: Restart firewalld service
+          service:
+            name: firewalld
+            state: restarted
+          when: firewalld_status.rc == 0
+
         - name: Restart Docker service
           service:
             name: docker
@@ -40,6 +60,13 @@
 
       become: true
       when: not docker_installed.stat.exists
+
+    - name: Ensure Docker service is started
+      service:
+        name: docker
+        enabled: true
+        state: started
+      become: true
 
     - name: Create Docker network
       docker_network:
