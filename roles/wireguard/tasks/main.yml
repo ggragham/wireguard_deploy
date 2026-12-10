@@ -18,19 +18,6 @@
         - '{{ WG_DOCKER_PATH }}'
       become: true
 
-    - name: Gen password hash
-      block:
-        - name: Run Docker command
-          local_action: command docker run ghcr.io/wg-easy/wg-easy wgpw {{ WG_UI_PASSWORD }}
-          register: docker_hash_output
-        - name: Extract password hash
-          set_fact:
-            dirty_password_hash: "{{ docker_hash_output.stdout | regex_search(\"PASSWORD_HASH='(.*?)'\", '\\1') }}"
-        - name: Clean up password hash
-          set_fact:
-            WG_UI_PASSWORD_HASH: "{{ dirty_password_hash | replace(\"'\", '') | replace(\"$\", \"$$\") | trim('[]\"') }}"
-      no_log: true
-
     - name: Apply Wireguard Nginx config
       template:
         src: '{{ wireguard_nginx_config }}.j2'
@@ -43,6 +30,16 @@
       loop:
         - wireguard.conf
       become: true
+
+    - name: Apply Wireguard env template
+      template:
+        src: .env.j2
+        dest: '{{ WG_DOCKER_PATH }}/.env'
+        owner: root
+        group: docker
+        mode: 0640
+      become: true
+      no_log: true
 
     - name: Apply Wireguard Docker Compose template
       template:

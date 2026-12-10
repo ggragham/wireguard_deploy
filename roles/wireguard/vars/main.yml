@@ -6,3 +6,4 @@ WG_DOCKER_PATH: /opt/wireguard_docker  # WireGuard Docker installation path.
 WG_DOCKER_SERVICE_NAME: wg-easy  # WireGuard Docker service name.
 WG_DOCKER_CONTAINER_NAME: wg_easy_container  # WireGuard container name.
 WG_UI_PORT: 51821  # TCP port for WireGuard Web UI.
+WG_DEFAULT_ADDRESS_IPV6: fdcc:ad94:bacf:61a4::cafe:0/112  # Clients IPv6 address range (required by wg-easy setup, unused while IPv6 is disabled).
