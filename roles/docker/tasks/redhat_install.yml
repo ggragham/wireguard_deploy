@@ -5,6 +5,7 @@
       {{ (
         'fedora' if ansible_distribution | lower == 'fedora'
         else 'centos' if ansible_distribution | lower in ['alma', 'almalinux', 'rocky', 'rockylinux']
+        else 'rhel' if ansible_distribution | lower == 'redhat'
         else ansible_distribution | lower
       ).strip() }}
 
